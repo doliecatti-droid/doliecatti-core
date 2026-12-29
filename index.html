@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Princess Ribbon Shop — ลิงก์รวม ชำระเงิน & รีวิวลูกค้า</title>
+  <!-- Google Fonts: Mali & Prompt (Thai-friendly rounded typography) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS v2 (optional cloud config in Admin Settings) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            mali: ['Mali', 'Prompt', 'sans-serif'],
+            prompt: ['Prompt', 'Mali', 'sans-serif']
+          }
+        }
+      }
+    };</script>
+  <style>
+    :root {
+      --pink-primary: #FF8FB1;
+      --pink-soft: #FFB6C9;
+      --pink-deep: #D94E78;
+      --cream-bg: #FFF5F8;
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --gold: #D4AF37;
+      --gold-soft: #F3E5AB;
+      --text-main: #5E3443;
+      --text-muted: #9B6F80;
+      --shadow-pink: 0 10px 30px -8px rgba(255, 143, 177, 0.35), 0 4px 12px -4px rgba(212, 175, 55, 0.12);
+    }
+
+    body[data-theme="peach"] {
+      --pink-primary: #FF9F87;
+      --pink-soft: #FFC4B2;
+      --pink-deep: #C95B42;
+      --cream-bg: #FFF7F4;
+      --text-main: #5C3A31;
+      --text-muted: #9E7366;
+      --shadow-pink: 0 10px 30px -8px rgba(255, 159, 135, 0.35), 0 4px 12px -4px rgba(212, 175, 55, 0.12);
+    }
+
+    body[data-theme="lavender"] {
+      --pink-primary: #B58BE8;
+      --pink-soft: #D7C4F0;
+      --pink-deep: #7B4CB3;
+      --cream-bg: #F8F5FF;
+      --text-main: #47365E;
+      --text-muted: #7F6B99;
+      --shadow-pink: 0 10px 30px -8px rgba(181, 139, 232, 0.35), 0 4px 12px -4px rgba(201, 169, 110, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Prompt', 'Mali', sans-serif;
+      color: var(--text-main);
+      background-color: var(--cream-bg);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(255, 182, 201, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(243, 229, 171, 0.35) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(255, 182, 201, 0.25) 0%, transparent 50%),
+        radial-gradient(rgba(217, 78, 120, 0.08) 1.2px, transparent 1.2px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }.font-display {
+      font-family: 'Mali', 'Prompt', sans-serif;
+    }
+
+    .princess-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 182, 201, 0.65);
+      box-shadow: var(--shadow-pink);
+      border-radius: 26px;
+      position: relative;
+    }
+
+    .lace-border {
+      border: 2px dashed rgba(212, 175, 55, 0.55);
+      border-radius: 20px;
+    }
+
+    .lace-scallop {
+      background-image: radial-gradient(circle at 10px 0, transparent 7px, rgba(255, 255, 255, 0.96) 7.5px);
+      background-size: 20px 10px;
+      background-repeat: repeat-x;
+      height: 10px;
+    }
+
+    .glossy-btn {
+      background: linear-gradient(180deg, var(--pink-soft) 0%, var(--pink-primary) 100%);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 6px 18px -4px rgba(217, 78, 120, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.65);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+
+    .glossy-btn:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+    }
+
+    .glossy-btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 55%, #C99E2B 100%);
+      color: #4A3210;
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 6px 16px -4px rgba(212, 175, 55, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.65);
+      transition: transform 0.16s ease;
+    }
+
+    .gold-btn:active {
+      transform: scale(0.97);
+    }.line-btn {
+      background: linear-gradient(180deg, #32D874 0%, #06C755 100%);
+      color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 8px 20px -6px rgba(6, 199, 85, 0.5), inset 0 2px 4px rgba(255, 255, 255, 0.5);
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+
+    .line-btn:hover {
+      filter: brightness(1.03);
+      transform: translateY(-1px);
+    }
+
+    .line-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Falling Particles */
+    #falling-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 35;
+    }
+
+    .falling-item {
+      position: absolute;
+      top: -48px;
+      will-change: transform, opacity;
+      animation: fallDown linear infinite;
+      opacity: 0.82;
+    }
+
+    @keyframes fallDown {
+      0% {
+        transform: translate3d(0, -48px, 0) rotate(0deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.88;
+      }
+      85% {
+        opacity: 0.78;
+      }
+      100% {
+        transform: translate3d(var(--drift-x, 40px), 108vh, 0) rotate(var(--spin-deg, 260deg));
+        opacity: 0;
+      }
+    }
+
+    /* Click Burst */
+    #burst-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 90;
+    }
+
+    .burst-item {
+      position: fixed;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: burstPop 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes burstPop {
+      0% {
+        transform: translate(-50%, -50%) scale(0.35) rotate(0deg);
+        opacity: 1;
+      }
+      65% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1.08) rotate(var(--br));
+        opacity: 0;
+      }
+    }
+
+    /* Music disc spin */
+    .spin-slow {
+      animation: spinSlow 8s linear infinite;
+    }
+    .spin-paused {
+      animation-play-state: paused;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+        /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 245, 248, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 143, 177, 0.55);
+      border-radius: 999px;
+    }
+
+    /* Pulse status dot */
+    @keyframes statusPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.7; }
+    }
+    .status-pulse {
+      animation: statusPulse 1.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body data-theme="rose">
+  <!-- Falling SVG Overlay Layer -->
+  <div id="falling-layer" aria-hidden="true"></div>
+  <!-- Click Burst SVG Overlay Layer -->
+  <div id="burst-layer" aria-hidden="true"></div>
+
+  <!-- Toast Container (Zero native alert) -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] flex flex-col gap-2 w-[92%] max-w-[400px] pointer-events-none"></div>
+
+  <!-- Root App Container -->
+  <div id="app" class="relative z-10 min-h-screen"></div>
+
+  <!-- Floating Music Player Widget (Visible on Public View) -->
+  <div id="music-widget" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-[448px] transition-all duration-300"></div>
+
+  <!-- Modal Container -->
+  <div id="modal-container"></div>
+
+  <!-- Hidden Audio Element for External/Uploaded Tracks -->
+  <audio id="bg-audio" preload="metadata"></audio>
+
+  <script>
+    /* =========================================================================
+       PRINCESS RIBBON SHOP — ZERO NATIVE EMOJIS
+       All icons, stars, crowns, ribbons, petals, badges, and stickers are SVG
+       ========================================================================= */
+       // ---------- Custom SVG Library ----------
+    const SVG_ICONS = {
+      crown: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 18L2 7L7.5 11.5L12 5L16.5 11.5L22 7L21 18H3Z" fill="#F3E5AB" stroke="#D4AF37" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="4.2" r="1.4" fill="#FF8FB1" stroke="#D4AF37" stroke-width="1"/><circle cx="2" cy="6.5" r="1.2" fill="#FF8FB1" stroke="#D4AF37" stroke-width="0.9"/><circle cx="22" cy="6.5" r="1.2" fill="#FF8FB1" stroke="#D4AF37" stroke-width="0.9"/><rect x="3" y="18" width="18" height="2.4" rx="1.2" fill="#D4AF37"/></svg>`,
+      ribbon: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 12C9 8.5 3.5 7 3.5 10.5C3.5 13.5 8.5 13 12 12Z" fill="#FFB6C9" stroke="#D94E78" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 12C15 8.5 20.5 7 20.5 10.5C20.5 13.5 15.5 13 12 12Z" fill="#FFB6C9" stroke="#D94E78" stroke-width="1.4" stroke-linejoin="round"/><path d="M11 13L7 20L10.5 18.5L12 13Z" fill="#FF8FB1" stroke="#D94E78" stroke-width="1.2" stroke-linejoin="round"/><path d="M13 13L17 20L13.5 18.5L12 13Z" fill="#FF8FB1" stroke="#D94E78" stroke-width="1.2" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.2" fill="#F3E5AB" stroke="#D4AF37" stroke-width="1.2"/></svg>`,
+      heart: (cls = 'w-5 h-5', fill = '#FF8FB1', stroke = '#D94E78') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 20.5C12 20.5 3.5 15.2 3.5 8.8C3.5 6.1 5.6 4 8.2 4C9.9 4 11.4 4.9 12 6.3C12.6 4.9 14.1 4 15.8 4C18.4 4 20.5 6.1 20.5 8.8C20.5 15.2 12 20.5 12 20.5Z" fill="${fill}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+      sparkle: (cls = 'w-5 h-5', fill = '#F3E5AB', stroke = '#D4AF37') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="${fill}" stroke="${stroke}" stroke-width="1.4" stroke-linejoin="round"/></svg>`,
+      petal: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3C16.5 6 19.5 10.5 17.5 15.5C16 19.2 12 21 12 21C12 21 8 19.2 6.5 15.5C4.5 10.5 7.5 6 12 3Z" fill="#FFC9D9" stroke="#E06D92" stroke-width="1.3"/><path d="M12 6V18" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round" opacity="0.7"/></svg>`,
+      star: (cls = 'w-5 h-5', filled = true) => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.8L14.85 8.57L21.22 9.5L16.61 13.99L17.7 20.33L12 17.34L6.3 20.33L7.39 13.99L2.78 9.5L9.15 8.57L12 2.8Z" fill="${filled ? '#FFD166' : '#F2E5EA'}" stroke="${filled ? '#D4AF37' : '#D5BBC5'}" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+      line: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3C6.48 3 2 6.58 2 11C2 14.96 5.58 18.28 10.42 18.89C10.75 18.96 11.2 19.11 11.31 19.4C11.41 19.66 11.38 20.06 11.34 20.32L11.2 21.18C11.15 21.44 10.99 22.19 12.08 21.73C13.17 21.27 17.96 18.27 20.1 15.8C21.58 14.2 22 12.66 22 11C22 6.58 17.52 3 12 3Z" fill="#FFFFFF"/><path d="M7.5 13V9H8.6V11.9H10.3V13H7.5ZM11.1 13V9H12.2V13H11.1ZM13.1 13V9H14.2L16.1 11.3V9H17.2V13H16.1L14.2 10.7V13H13.1Z" fill="#06C755"/></svg>`,
+      copy: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="3"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+      check: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`,
+      download: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+      kbank: (cls = 'w-9 h-9') => `<svg class="${cls}" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" rx="12" fill="#138F2D"/><circle cx="20" cy="20" r="13" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-dasharray="3 2"/><path d="M14 14H17.2V19.2L22.8 14H26.8L20.6 19.6L27 26H22.8L17.2 20.3V26H14V14Z" fill="#FFFFFF"/></svg>`,
+      truemoney: (cls = 'w-9 h-9') => `<svg class="${cls}" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" rx="12" fill="url(#tmGrad)"/><defs><linearGradient id="tmGrad" x1="0" y1="0" x2="40" y2="40"><stop stop-color="#FF9E1B"/><stop offset="1" stop-color="#FF5000"/></linearGradient></defs><path d="M10 14L14.5 26H17.5L20 18.8L22.5 26H25.5L30 14H26.8L24 22L21.5 14H18.5L16 22L13.2 14H10Z" fill="#FFFFFF"/></svg>`,
+      promptpay: (cls = 'w-7 h-7') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="#1E4B8A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3"/></svg>`,
+      note: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="#D94E78" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="#FFF0F5"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`,
+      music: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+      play: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8L7 4z"/></svg>`,
+      pause: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`,
+      prev: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="currentColor"><path d="M18 19L8 12l10-7v14zM6 5h2v14H6V5z"/></svg>`,
+      next: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19l10-7L6 5v14zm10-14h2v14h-2V5z"/></svg>`,
+      volume: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
+      mute: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`,
+      settings: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+      instagram: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>`,
+      facebook: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>`,
+      tiktok: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>`,
+      shop: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
+      pin: (cls = 'w-3.5 h-3.5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L14.5 9H21L15.7 13L17.8 20L12 15.8L6.2 20L8.3 13L3 9H9.5L12 2Z"/></svg>`,
+      close: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+      trash: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`,
+      arrowUp: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>`,
+      arrowDown: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
+      plus: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+      image: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
+      back: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>`,
+      db: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>`,
+      eye: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`
+    };
+        // ---------- Default Data ----------
+    const STORAGE_KEY = 'princess_ribbon_shop_data_v1';
+
+    const DEFAULT_DATA = {
+      theme: 'rose',
+      fallingEnabled: true,
+      adminPin: '1234',
+      profile: {
+        shopName: 'Princess Ribbon Shop',
+        tagline: 'กิ๊บโบว์แฮนด์เมด ลูกไม้หวานๆ ทำด้วยใจทุกชิ้น พร้อมส่งความน่ารักถึงมือคุณค่ะ',
+        statusText: 'เปิดรับออเดอร์',
+        lineUrl: 'https://line.me/R/ti/p/@princessribbon',
+        lineLabel: 'สั่งซื้อผ่าน LINE Official'
+      },
+      links: [
+        {
+          id: 'lnk-1',
+          title: 'Instagram',
+          subtitle: '@princess.ribbon.shop',
+          badge: 'อัปเดตทุกวัน',
+          url: 'https://instagram.com',
+          icon: 'instagram',
+          color: '#E1306C'
+        },
+        {
+          id: 'lnk-2',
+          title: 'Facebook Page',
+          subtitle: 'Princess Ribbon โบว์ลูกไม้แฮนด์เมด',
+          badge: 'แชทตอบไว',
+          url: 'https://facebook.com',
+          icon: 'facebook',
+          color: '#1877F2'
+        },
+        {
+          id: 'lnk-3',
+          title: 'TikTok Shop',
+          subtitle: 'รีวิวแกะกล่องน่ารักๆ & โค้ดส่วนลด',
+          badge: 'ขายดี',
+          url: 'https://tiktok.com',
+          icon: 'tiktok',
+          color: '#2B2B2B'
+        },
+        {
+          id: 'lnk-4',
+          title: 'Shopee Mall',
+          subtitle: 'เก็บโค้ดส่งฟรี & ผ่อนชำระได้',
+          badge: 'ส่งฟรี',
+          url: 'https://shopee.co.th',
+          icon: 'shop',
+          color: '#EE4D2D'
+        }
+      ],
+      payment: {
+        kbankAccount: '123-4-56789-0',
+        kbankName: 'น.ส. พริ้นเซส ริบบอน',
+        truemoneyPhone: '089-123-4567',
+        truemoneyName: 'Princess Ribbon Shop',
+        promptpayId: '089-123-4567',
+        promptpayName: 'Princess Ribbon Shop',
+        promptpayQrImage: ''
+      },
+      reviews: [
+        {
+          id: 'rev-1',
+          name: 'น้องมินท์',
+          rating: 5,
+          date: '27 ธ.ค. 2569',
+          comment: 'โบว์สวยตรงปกมากค่ะ ผ้าลูกไม้นิ่มไม่คัน แพ็คกล่องมาหวานละมุนเหมือนได้ของขวัญเลย ประทับใจมากค่ะ'
+        },
+        {
+          id: 'rev-2',
+          name: 'คุณแพรวา',
+          rating: 5,
+          date: '24 ธ.ค. 2569',
+          comment: 'สั่งรอบที่ 3 แล้วค่ะ ส่งไว แม่ค้าใจดี ตอบแชทเร็วมาก กิ๊บติดแน่นไม่หลุดง่าย ใส่ไปเที่ยวถ่ายรูปสวยสุดๆ'
+        },
+        {
+          id: 'rev-3',
+          name: 'ใบเตย',
+          rating: 5,
+          date: '20 ธ.ค. 2569',
+          comment: 'สีชมพูพีชละมุนมากกก งานเย็บเรียบร้อยทุกมุม มีของแถมเล็กๆ น่ารักให้ด้วย จะกลับมาอุดหนุนอีกแน่นอนค่ะ'
+        }
+      ],
+      supabase: {
+        url: '',
+        anonKey: ''
+      }
+    };    const TRACKS = [
+      {
+        title: 'Sugar Ribbon Box',
+        subtitle: 'Music Box • หวานละมุน',
+        notes: [523.25, 659.25, 783.99, 659.25, 880.0, 783.99, 659.25, 587.33],
+        tempo: 460
+      },
+      {
+        title: 'Rose Petal Waltz',
+        subtitle: 'Chime Melody • อบอุ่น',
+        notes: [587.33, 698.46, 880.0, 783.99, 698.46, 659.25, 587.33, 523.25],
+        tempo: 500
+      },
+      {
+        title: 'Lavender Dreamland',
+        subtitle: 'Lullaby • ผ่อนคลาย',
+        notes: [493.88, 659.25, 739.99, 987.77, 880.0, 739.99, 659.25, 587.33],
+        tempo: 520
+      }
+    ];
+
+    // ---------- App State ----------
+    let state = loadState();
+    let currentView = 'public'; // 'public' | 'admin'
+    let adminUnlocked = false;
+    let musicState = {
+      isPlaying: false,
+      isMuted: false,
+      trackIndex: 0
+    };
+
+    let audioCtx = null;
+    let melodyTimer = null;
+    let melodyStep = 0;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_DATA),
+          ...parsed,
+          profile: { ...DEFAULT_DATA.profile, ...(parsed.profile || {}) },
+          payment: { ...DEFAULT_DATA.payment, ...(parsed.payment || {}) },
+          supabase: { ...DEFAULT_DATA.supabase, ...(parsed.supabase || {}) },
+          links: Array.isArray(parsed.links) ? parsed.links : structuredClone(DEFAULT_DATA.links),
+          reviews: Array.isArray(parsed.reviews) ? parsed.reviews : structuredClone(DEFAULT_DATA.reviews)
+        };
+      } catch (e) {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('ไม่สามารถบันทึกข้อมูลลงเครื่องได้', 'error');
+      }
+    }
+
+    function applyTheme() {
+      document.body.setAttribute('data-theme', state.theme || 'rose');
+    }    // ---------- Toast Notification ----------
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      const iconHtml = type === 'error'
+        ? SVG_ICONS.close('w-4 h-4 text-rose-500')
+        : SVG_ICONS.check('w-4 h-4 text-emerald-500');
+      el.className = 'pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-white/95 backdrop-blur-md border border-pink-200 shadow-lg text-sm font-medium text-[var(--text-main)] transition-all duration-300 opacity-0 -translate-y-2';
+      el.innerHTML = `<span class="shrink-0 w-6 h-6 rounded-full ${type === 'error' ? 'bg-rose-50' : 'bg-emerald-50'} flex items-center justify-center">${iconHtml}</span><span class="leading-snug">${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      requestAnimationFrame(() => {
+        el.classList.remove('opacity-0', '-translate-y-2');
+      });
+      setTimeout(() => {
+        el.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // ---------- Clipboard Helper (iFrame-safe) ----------
+    function copyText(text, label = 'คัดลอกเรียบร้อยแล้ว') {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) {
+          showToast(label, 'success');
+          return;
+        }
+      } catch (e) {}
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(label, 'success');
+        }).catch(() => {
+          showToast('คัดลอกไม่สำเร็จ กรุณาคัดลอกด้วยตนเอง', 'error');
+        });
+      } else {
+        showToast('คัดลอกไม่สำเร็จ กรุณาคัดลอกด้วยตนเอง', 'error');
+      }
+    }
+
+    // ---------- Falling Particles Layer ----------
+    function renderFallingParticles() {
+      const layer = document.getElementById('falling-layer');
+      if (!layer) return;
+      layer.innerHTML = '';
+      if (!state.fallingEnabled) return;
+
+      const iconTypes = ['petal', 'ribbon', 'sparkle', 'heart'];
+      const count = 16;
+      for (let i = 0; i < count; i++) {
+        const item = document.createElement('div');
+        item.className = 'falling-item';
+        const type = iconTypes[i % iconTypes.length];
+        const size = 14 + Math.random() * 12;
+        item.style.left = `${Math.random() * 100}%`;
+        item.style.animationDuration = `${8 + Math.random() * 8}s`;
+        item.style.animationDelay = `${-Math.random() * 14}s`;
+        item.style.setProperty('--drift-x', `${(Math.random() - 0.5) * 90}px`);
+        item.style.setProperty('--spin-deg', `${(Math.random() > 0.5 ? 1 : -1) * (160 + Math.random() * 180)}deg`);
+        item.innerHTML = `<div style="width:${size}px;height:${size}px">${SVG_ICONS[type]('w-full h-full')}</div>`;
+        layer.appendChild(item);
+      }
+    }    // ---------- Click Burst Effect ----------
+    function spawnBurst(x, y) {
+      const layer = document.getElementById('burst-layer');
+      if (!layer) return;
+      const types = ['sparkle', 'heart', 'petal'];
+      for (let i = 0; i < 6; i++) {
+        const el = document.createElement('div');
+        el.className = 'burst-item';
+        const angle = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.4;
+        const dist = 30 + Math.random() * 34;
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.setProperty('--bx', `${Math.cos(angle) * dist}px`);
+        el.style.setProperty('--by', `${Math.sin(angle) * dist}px`);
+        el.style.setProperty('--br', `${(Math.random() - 0.5) * 90}deg`);
+        const type = types[i % types.length];
+        el.innerHTML = SVG_ICONS[type]('w-4 h-4');
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 880);
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('input, textarea, select')) return;
+      spawnBurst(e.clientX, e.clientY);
+    });
+
+    // ---------- Web Audio API Music-Box Synthesis ----------
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playChimeNote(freq) {
+      if (!audioCtx || musicState.isMuted) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.06, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 1.2);
+    }
+
+    function startMusicLoop() {
+      stopMusicLoop();
+      ensureAudioCtx();
+      const track = TRACKS[musicState.trackIndex];
+      melodyStep = 0;
+      playChimeNote(track.notes[0]);
+      melodyStep = 1;
+      melodyTimer = setInterval(() => {
+        if (!musicState.isPlaying) return;
+        const current = TRACKS[musicState.trackIndex];
+        playChimeNote(current.notes[melodyStep % current.notes.length]);
+        melodyStep++;
+      }, track.tempo);
+    }
+
+    function stopMusicLoop() {
+      if (melodyTimer) {
+        clearInterval(melodyTimer);
+        melodyTimer = null;
+      }
+    }
+
+    function togglePlay() {
+      musicState.isPlaying = !musicState.isPlaying;
+      if (musicState.isPlaying) {
+        startMusicLoop();
+      } else {
+        stopMusicLoop();
+      }
+      renderMusicWidget();
+    }
+
+    function changeTrack(dir) {
+      musicState.trackIndex = (musicState.trackIndex + dir + TRACKS.length) % TRACKS.length;
+      if (musicState.isPlaying) {
+        startMusicLoop();
+      }
+      renderMusicWidget();
+    }
+
+    function toggleMute() {
+      musicState.isMuted = !musicState.isMuted;
+      renderMusicWidget();
+    }
+
+    function renderMusicWidget() {
+      const widget = document.getElementById('music-widget');
+      if (!widget) return;
+      if (currentView !== 'public') {
+        widget.classList.add('hidden');
+        return;
+      }
+      widget.classList.remove('hidden');
+      const track = TRACKS[musicState.trackIndex];
+      widget.innerHTML = `
+        <div class="princess-card !rounded-full px-3.5 py-2.5 flex items-center gap-3 bg-white/90">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--pink-soft)] to-[var(--pink-primary)] text-white flex items-center justify-center shadow-inner shrink-0 spin-slow ${musicState.isPlaying ? '' : 'spin-paused'}">
+            ${SVG_ICONS.music('w-5 h-5')}
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="font-display font-bold text-xs text-[var(--text-main)] truncate">${escapeHtml(track.title)}</p>
+            <p class="text-[11px] text-[var(--text-muted)] truncate">${escapeHtml(track.subtitle)}</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="changeTrack(-1)" aria-label="เพลงก่อนหน้า" class="p-2 rounded-full text-[var(--text-muted)] hover:bg-pink-50 active:scale-95 transition">
+              ${SVG_ICONS.prev('w-4 h-4')}
+            </button>
+            <button onclick="togglePlay()" aria-label="${musicState.isPlaying ? 'หยุดเพลง' : 'เล่นเพลง'}" class="w-9 h-9 rounded-full glossy-btn flex items-center justify-center">
+              ${musicState.isPlaying ? SVG_ICONS.pause('w-4 h-4') : SVG_ICONS.play('w-4 h-4 ml-0.5')}
+            </button>
+            <button onclick="changeTrack(1)" aria-label="เพลงถัดไป" class="p-2 rounded-full text-[var(--text-muted)] hover:bg-pink-50 active:scale-95 transition">
+              ${SVG_ICONS.next('w-4 h-4')}
+            </button>
+            <button onclick="toggleMute()" aria-label="ปิด/เปิดเสียง" class="p-2 rounded-full text-[var(--text-muted)] hover:bg-pink-50 active:scale-95 transition">
+              ${musicState.isMuted ? SVG_ICONS.mute('w-4 h-4 text-rose-400') : SVG_ICONS.volume('w-4 h-4')}
+            </button>
+          </div>
+        </div>
+      `;
+    }    // ---------- Inline SVG PromptPay QR Graphic ----------
+    function generatePromptPaySvg(seedText = '089-123-4567') {
+      let hash = 0;
+      for (let i = 0; i < seedText.length; i++) {
+        hash = ((hash << 5) - hash + seedText.charCodeAt(i)) | 0;
+      }
+      const size = 21;
+      const cell = 6;
+      const pad = 12;
+      const total = size * cell + pad * 2;
+      let rects = '';
+
+      const isFinder = (r, c) =>
+        (r < 7 && c < 7) ||
+        (r < 7 && c >= size - 7) ||
+        (r >= size - 7 && c < 7);
+
+      const drawFinder = (x, y) => `
+        <rect x="${x}" y="${y}" width="${7 * cell}" height="${7 * cell}" rx="4" fill="#1E4B8A"/>
+        <rect x="${x + cell}" y="${y + cell}" width="${5 * cell}" height="${5 * cell}" rx="2.5" fill="#FFFFFF"/>
+        <rect x="${x + 2 * cell}" y="${y + 2 * cell}" width="${3 * cell}" height="${3 * cell}" rx="1.5" fill="#1E4B8A"/>
+      `;
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (isFinder(r, c)) continue;
+          const v = Math.abs(Math.sin((r + 1) * 12.9898 + (c + 1) * 78.233 + hash) * 43758.5453) % 1;
+          if (v > 0.48) {
+            rects += `<rect x="${pad + c * cell}" y="${pad + r * cell}" width="${cell - 0.5}" height="${cell - 0.5}" rx="1" fill="#1E4B8A"/>`;
+          }
+        }
+      }
+
+      return `<svg id="promptpay-qr-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" class="w-40 h-40 mx-auto rounded-xl bg-white p-1.5 shadow-sm border border-blue-100">
+        <rect width="${total}" height="${total}" rx="8" fill="#FFFFFF"/>
+        ${drawFinder(pad, pad)}
+        ${drawFinder(pad + (size - 7) * cell, pad)}
+        ${drawFinder(pad, pad + (size - 7) * cell)}
+        ${rects}
+      </svg>`;
+    }
+
+    function downloadPromptPayQR() {
+      try {
+        if (state.payment.promptpayQrImage) {
+          const a = document.createElement('a');
+          a.href = state.payment.promptpayQrImage;
+          a.download = 'princess-ribbon-promptpay-qr.png';
+          a.click();
+          showToast('ดาวน์โหลดรูป QR แล้วค่ะ', 'success');
+          return;
+        }
+        const svgEl = document.getElementById('promptpay-qr-svg');
+        if (!svgEl) return;
+        const svgData = new XMLSerializer().serializeToString(svgEl);
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        const img = new Image();
+        canvas.width = 480;
+        canvas.height = 480;
+        img.onload = () => {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const pngUrl = canvas.toDataURL('image/png');
+          const a = document.createElement('a');
+          a.href = pngUrl;
+          a.download = 'princess-ribbon-promptpay-qr.png';
+          a.click();
+          showToast('บันทึกรูป QR PromptPay แล้วค่ะ', 'success');
+        };
+        img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+      } catch (e) {
+        showToast('ไม่สามารถบันทึกรูป QR ได้ในขณะนี้', 'error');
+      }
+    }
+
+    // ---------- Modals (Zero native alert/confirm/prompt) ----------
+    function closeModal() {
+      const container = document.getElementById('modal-container');
+      if (container) container.innerHTML = '';
+    }
+
+    function openReviewModal() {
+      const container = document.getElementById('modal-container');
+      let selectedRating = 5;
+
+      const renderStars = () => {
+        const box = document.getElementById('modal-star-picker');
+        if (!box) return;
+        box.innerHTML = [1, 2, 3, 4, 5].map(n => `
+          <button type="button" data-star="${n}" class="p-1.5 rounded-full hover:scale-110 active:scale-95 transition">
+            ${SVG_ICONS.star('w-7 h-7', n <= selectedRating)}
+          </button>
+        `).join('');
+        box.querySelectorAll('[data-star]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedRating = Number(btn.getAttribute('data-star'));
+            renderStars();
+          });
+        });
+      };      container.innerHTML = `
+        <div class="fixed inset-0 z-[100] bg-black/35 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+          <div class="princess-card w-full max-w-[400px] p-5 bg-white">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                ${SVG_ICONS.ribbon('w-5 h-5')}
+                <h3 class="font-display font-bold text-lg text-[var(--text-main)]">เขียนรีวิวให้ร้านเรา</h3>
+              </div>
+              <button onclick="closeModal()" class="p-1.5 rounded-full hover:bg-pink-50 text-[var(--text-muted)]">
+                ${SVG_ICONS.close('w-5 h-5')}
+              </button>
+            </div>
+            <form id="review-form" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-medium text-[var(--text-muted)] mb-1">ให้คะแนนความน่ารัก</label>
+                <div id="modal-star-picker" class="flex items-center justify-center gap-1 py-1 bg-pink-50/70 rounded-2xl"></div>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-[var(--text-muted)] mb-1">ชื่อของคุณ</label>
+                <input id="rev-name" type="text" required maxlength="40" placeholder="เช่น น้องมะลิ" class="w-full px-3.5 py-2.5 rounded-2xl border border-pink-200 focus:outline-none focus:ring-2 focus:ring-[var(--pink-primary)] text-sm bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-[var(--text-muted)] mb-1">ข้อความรีวิว</label>
+                <textarea id="rev-comment" rows="3" required maxlength="240" placeholder="เล่าความประทับใจให้เราฟังได้เลยค่ะ..." class="w-full px-3.5 py-2.5 rounded-2xl border border-pink-200 focus:outline-none focus:ring-2 focus:ring-[var(--pink-primary)] text-sm bg-white resize-none"></textarea>
+              </div>
+              <div class="flex gap-2 pt-1">
+                <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-2xl border border-pink-200 text-sm font-medium text-[var(--text-muted)] hover:bg-pink-50">ยกเลิก</button>
+                <button type="submit" class="flex-1 py-2.5 rounded-2xl glossy-btn text-sm font-bold flex items-center justify-center gap-1.5">
+                  ${SVG_ICONS.heart('w-4 h-4', '#FFFFFF', '#FFFFFF')}
+                  <span>ส่งรีวิว</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+      renderStars();
+
+      document.getElementById('review-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('rev-name').value.trim();
+        const comment = document.getElementById('rev-comment').value.trim();
+        if (!name || !comment) return;
+        const today = new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+        state.reviews.unshift({
+          id: 'rev-' + Date.now(),
+          name,
+          rating: selectedRating,
+          date: today,
+          comment
+        });
+        saveState();
+        closeModal();
+        renderApp();
+        showToast('ขอบคุณสำหรับรีวิวน่ารักๆ ค่ะ', 'success');
+      });
+    }
+
+    function openPinModal() {
+      if (adminUnlocked) {
+        currentView = 'admin';
+        renderApp();
+        return;
+      }
+      const container = document.getElementById('modal-container');
+      container.innerHTML = `
+        <div class="fixed inset-0 z-[100] bg-black/35 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+          <div class="princess-card w-full max-w-[340px] p-5 bg-white text-center">
+            <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-pink-50 flex items-center justify-center text-[var(--pink-deep)]">
+              ${SVG_ICONS.settings('w-6 h-6')}
+            </div>
+            <h3 class="font-display font-bold text-lg text-[var(--text-main)]">เข้าสู่ระบบแอดมิน</h3>
+            <p class="text-xs text-[var(--text-muted)] mt-1 mb-4">กรุณากรอกรหัส PIN 4 หลัก (ค่าเริ่มต้น: 1234)</p>
+            <form id="pin-form" class="space-y-3">
+              <input id="pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="••••" autofocus class="w-full text-center tracking-[0.4em] text-lg font-bold px-4 py-2.5 rounded-2xl border border-pink-200 focus:outline-none focus:ring-2 focus:ring-[var(--pink-primary)]" />
+              <div class="flex gap-2">
+                <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-2xl border border-pink-200 text-sm font-medium text-[var(--text-muted)]">ยกเลิก</button>
+                <button type="submit" class="flex-1 py-2.5 rounded-2xl glossy-btn text-sm font-bold">เข้าสู่ระบบ</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;    document.getElementById('pin-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const pin = document.getElementById('pin-input').value.trim();
+        if (pin === (state.adminPin || '1234')) {
+          adminUnlocked = true;
+          closeModal();
+          currentView = 'admin';
+          renderApp();
+          showToast('เข้าสู่หน้าจัดการร้านเรียบร้อยค่ะ', 'success');
+        } else {
+          showToast('รหัส PIN ไม่ถูกต้องค่ะ', 'error');
+        }
+      });
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      const container = document.getElementById('modal-container');
+      container.innerHTML = `
+        <div class="fixed inset-0 z-[110] bg-black/35 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+          <div class="princess-card w-full max-w-[340px] p-5 bg-white text-center">
+            <h3 class="font-display font-bold text-lg text-[var(--text-main)]">${escapeHtml(title)}</h3>
+            <p class="text-xs text-[var(--text-muted)] mt-1.5 mb-5">${escapeHtml(message)}</p>
+            <div class="flex gap-2">
+              <button onclick="closeModal()" class="flex-1 py-2.5 rounded-2xl border border-pink-200 text-sm font-medium text-[var(--text-muted)]">ยกเลิก</button>
+              <button id="confirm-yes-btn" class="flex-1 py-2.5 rounded-2xl bg-rose-500 text-white text-sm font-bold shadow">ยืนยัน</button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('confirm-yes-btn').addEventListener('click', () => {
+        closeModal();
+        onConfirm();
+      });
+    }
+
+    // ---------- Public View Renderer ----------
+    function renderPublicView() {
+      const avgRating = state.reviews.length
+        ? (state.reviews.reduce((sum, r) => sum + Number(r.rating || 5), 0) / state.reviews.length).toFixed(1)
+        : '5.0';
+
+      const linksHtml = state.links.map(link => {
+        const iconFn = SVG_ICONS[link.icon] || SVG_ICONS.shop;
+        return `
+          <a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer"
+             class="princess-card flex items-center gap-3.5 p-3.5 rounded-[22px] hover:-translate-y-0.5 active:scale-[0.99] transition group">
+            <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-white shadow-sm shrink-0" style="background:${escapeHtml(link.color || '#FF8FB1')}">
+              ${iconFn('w-5 h-5')}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <p class="font-display font-bold text-sm text-[var(--text-main)] truncate">${escapeHtml(link.title)}</p>
+                ${link.badge ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-pink-50 text-[var(--pink-deep)] border border-pink-200 shrink-0">${escapeHtml(link.badge)}</span>` : ''}
+              </div>
+              <p class="text-xs text-[var(--text-muted)] truncate">${escapeHtml(link.subtitle)}</p>
+            </div>
+            <div class="text-[var(--text-muted)] group-hover:translate-x-0.5 transition">
+              ${SVG_ICONS.next('w-3.5 h-3.5')}
+            </div>
+          </a>
+        `;
+      }).join('');      const reviewsHtml = state.reviews.map(rev => `
+        <div class="rounded-2xl bg-pink-50/55 border border-pink-100 p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-7 h-7 rounded-full bg-white border border-pink-200 flex items-center justify-center text-[var(--pink-deep)] shrink-0">
+                ${SVG_ICONS.heart('w-3.5 h-3.5')}
+              </div>
+              <p class="font-display font-bold text-sm text-[var(--text-main)] truncate">${escapeHtml(rev.name)}</p>
+            </div>
+            <span class="text-[11px] text-[var(--text-muted)] shrink-0">${escapeHtml(rev.date)}</span>
+          </div>
+          <div class="flex items-center gap-0.5 mb-1.5">
+            ${[1, 2, 3, 4, 5].map(n => SVG_ICONS.star('w-3.5 h-3.5', n <= Number(rev.rating))).join('')}
+          </div>
+          <p class="text-xs leading-relaxed text-[var(--text-main)]">${escapeHtml(rev.comment)}</p>
+        </div>
+      `).join('');
+
+      const qrGraphic = state.payment.promptpayQrImage
+        ? `<img src="${escapeHtml(state.payment.promptpayQrImage)}" alt="PromptPay QR" class="w-40 h-40 mx-auto rounded-xl object-cover bg-white p-1.5 shadow-sm border border-blue-100" />`
+        : generatePromptPaySvg(state.payment.promptpayId);
+
+      return `
+        <main class="w-full max-w-[460px] mx-auto px-4 pt-4 pb-28 space-y-5">
+          <!-- Top Bar -->
+          <div class="flex items-center justify-between">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-pink-200 shadow-sm">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 status-pulse"></span>
+              <span class="text-xs font-semibold text-[var(--text-main)]">${escapeHtml(state.profile.statusText)}</span>
+            </div>
+            <button onclick="openPinModal()" aria-label="ตั้งค่าแอดมิน" class="w-9 h-9 rounded-full bg-white/90 border border-pink-200 shadow-sm flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--pink-deep)] active:scale-95 transition">
+              ${SVG_ICONS.settings('w-4 h-4')}
+            </button>
+          </div>
+
+          <!-- Profile Header Card -->
+          <section class="princess-card p-6 text-center overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 lace-scallop opacity-75"></div>
+            <div class="relative w-24 h-24 mx-auto mb-3.5 mt-1">
+              <div class="w-full h-full rounded-full bg-gradient-to-br from-[var(--pink-soft)] via-white to-[var(--gold-soft)] p-1 shadow-md">
+                <div class="w-full h-full rounded-full bg-white flex items-center justify-center border border-pink-100">
+                  ${SVG_ICONS.ribbon('w-12 h-12')}
+                </div>
+              </div>
+              <div class="absolute -top-3 left-1/2 -translate-x-1/2 drop-shadow-sm">
+                ${SVG_ICONS.crown('w-8 h-8')}
+              </div>
+              <div class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-white border border-pink-200 flex items-center justify-center shadow-sm">
+                ${SVG_ICONS.sparkle('w-4 h-4')}
+              </div>
+            </div>
+            <h1 class="font-display font-bold text-2xl text-[var(--text-main)] tracking-tight">${escapeHtml(state.profile.shopName)}</h1>
+            <p class="text-xs text-[var(--text-muted)] leading-relaxed mt-1.5 mb-5 px-2">${escapeHtml(state.profile.tagline)}</p>
+            <a href="${escapeHtml(state.profile.lineUrl)}" target="_blank" rel="noopener noreferrer"
+               class="line-btn w-full py-3.5 px-5 rounded-2xl flex items-center justify-center gap-2.5 font-display font-bold text-sm">
+              ${SVG_ICONS.line('w-6 h-6')}
+              <span>${escapeHtml(state.profile.lineLabel)}</span>
+            </a>
+          </section>
+
+          <!-- Social Links -->
+          <section class="space-y-3">
+            <div class="flex items-center gap-2 px-1">
+              ${SVG_ICONS.sparkle('w-4 h-4')}
+              <h2 class="font-display font-bold text-base text-[var(--text-main)]">ช่องทางติดตามร้าน</h2>
+            </div>
+            <div class="space-y-2.5">
+              ${linksHtml}
+            </div>
+          </section>         <!-- Payment Section -->
+          <section class="princess-card p-4 space-y-3.5">
+            <div class="flex items-center justify-between px-1">
+              <div class="flex items-center gap-2">
+                ${SVG_ICONS.ribbon('w-5 h-5')}
+                <h2 class="font-display font-bold text-base text-[var(--text-main)]">ช่องทางชำระเงิน</h2>
+              </div>
+              <span class="text-[11px] text-[var(--text-muted)]">แตะปุ่มเพื่อคัดลอก</span>
+            </div>
+
+            <div class="lace-border p-3.5 space-y-3 bg-white/60">
+              <!-- KBank -->
+              <div class="flex items-center gap-3 p-3 rounded-2xl bg-white border border-emerald-100 shadow-sm">
+                ${SVG_ICONS.kbank('w-10 h-10 shrink-0')}
+                <div class="min-w-0 flex-1">
+                  <p class="text-[11px] font-semibold text-emerald-700">ธนาคารกสิกรไทย (KBank)</p>
+                  <p class="font-display font-bold text-base text-[var(--text-main)] tracking-wide">${escapeHtml(state.payment.kbankAccount)}</p>
+                  <p class="text-[11px] text-[var(--text-muted)] truncate">${escapeHtml(state.payment.kbankName)}</p>
+                </div>
+                <button onclick="copyText('${escapeHtml(state.payment.kbankAccount)}', 'คัดลอกเลขบัญชีกสิกรแล้วค่ะ')" class="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold flex items-center gap-1 active:scale-95 transition shrink-0">
+                  ${SVG_ICONS.copy('w-3.5 h-3.5')}
+                  <span>คัดลอก</span>
+                </button>
+              </div>
+
+              <!-- TrueMoney -->
+              <div class="flex items-center gap-3 p-3 rounded-2xl bg-white border border-orange-100 shadow-sm">
+                ${SVG_ICONS.truemoney('w-10 h-10 shrink-0')}
+                <div class="min-w-0 flex-1">
+                  <p class="text-[11px] font-semibold text-orange-600">TrueMoney Wallet</p>
+                  <p class="font-display font-bold text-base text-[var(--text-main)] tracking-wide">${escapeHtml(state.payment.truemoneyPhone)}</p>
+                  <p class="text-[11px] text-[var(--text-muted)] truncate">${escapeHtml(state.payment.truemoneyName)}</p>
+                </div>
+                <button onclick="copyText('${escapeHtml(state.payment.truemoneyPhone)}', 'คัดลอกเบอร์ TrueMoney แล้วค่ะ')" class="px-3 py-2 rounded-xl bg-orange-50 text-orange-600 border border-orange-200 text-xs font-semibold flex items-center gap-1 active:scale-95 transition shrink-0">
+                  ${SVG_ICONS.copy('w-3.5 h-3.5')}
+                  <span>คัดลอก</span>
+                </button>
+              </div>
+
+              <!-- PromptPay QR -->
+              <div class="p-3.5 rounded-2xl bg-gradient-to-b from-blue-50/60 to-white border border-blue-100 text-center space-y-2.5">
+                <div class="flex items-center justify-center gap-2">
+                  ${SVG_ICONS.promptpay('w-5 h-5')}
+                  <span class="font-display font-bold text-sm text-[#1E4B8A]">พร้อมเพย์ (PromptPay QR)</span>
+                </div>
+                ${qrGraphic}
+                <p class="text-xs font-semibold text-[var(--text-main)]">${escapeHtml(state.payment.promptpayId)} • ${escapeHtml(state.payment.promptpayName)}</p>
+                <div class="flex gap-2">
+                  <button onclick="copyText('${escapeHtml(state.payment.promptpayId)}', 'คัดลอกเบอร์พร้อมเพย์แล้วค่ะ')" class="flex-1 py-2.5 rounded-xl bg-blue-50 text-[#1E4B8A] border border-blue-200 text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition">
+                    ${SVG_ICONS.copy('w-3.5 h-3.5')}
+                    <span>คัดลอกเบอร์</span>
+                  </button>
+                  <button onclick="downloadPromptPayQR()" class="flex-1 py-2.5 rounded-xl gold-btn text-xs font-bold flex items-center justify-center gap-1.5">
+                    ${SVG_ICONS.download('w-3.5 h-3.5')}
+                    <span>บันทึกรูป QR</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>   <!-- Customer Reviews -->
+          <section class="princess-card p-4 space-y-3.5">
+            <div class="flex items-center justify-between gap-2 px-1">
+              <div class="flex items-center gap-2">
+                ${SVG_ICONS.note('w-5 h-5')}
+                <div>
+                  <h2 class="font-display font-bold text-base text-[var(--text-main)] leading-tight">รีวิวจากลูกค้า</h2>
+                  <div class="flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
+                    ${SVG_ICONS.star('w-3 h-3', true)}
+                    <span>คะแนนเฉลี่ย ${avgRating} (${state.reviews.length} รีวิว)</span>
+                  </div>
+                </div>
+              </div>
+              <button onclick="openReviewModal()" class="glossy-btn px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1 shrink-0">
+                ${SVG_ICONS.plus('w-3.5 h-3.5')}
+                <span>เขียนรีวิว</span>
+              </button>
+            </div>
+
+            <div class="space-y-2.5">
+              ${reviewsHtml || `<p class="text-center text-xs text-[var(--text-muted)] py-6">ยังไม่มีรีวิว มารีวิวเป็นคนแรกกันเลยค่ะ</p>`}
+            </div>
+          </section>
+
+          <!-- Footer -->
+          <footer class="text-center pt-1 pb-2">
+            <p class="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
+              ${SVG_ICONS.heart('w-3.5 h-3.5')}
+              <span>${escapeHtml(state.profile.shopName)} • ทำด้วยใจทุกชิ้น</span>
+              ${SVG_ICONS.heart('w-3.5 h-3.5')}
+            </p>
+          </footer>
+        </main>
+      `;
+    }
+
+    // ---------- Admin View Renderer ----------
+    function renderAdminView() {
+      const linksList = state.links.map((link, idx) => `
+        <div class="flex items-center gap-2 p-2.5 rounded-2xl bg-pink-50/50 border border-pink-100">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0" style="background:${escapeHtml(link.color || '#FF8FB1')}">
+            ${(SVG_ICONS[link.icon] || SVG_ICONS.shop)('w-4 h-4')}
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-bold text-[var(--text-main)] truncate">${escapeHtml(link.title)}</p>
+            <p class="text-[11px] text-[var(--text-muted)] truncate">${escapeHtml(link.subtitle)}</p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="moveLink(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg bg-white border border-pink-200 text-[var(--text-muted)] disabled:opacity-30">${SVG_ICONS.arrowUp('w-3.5 h-3.5')}</button>
+            <button onclick="moveLink(${idx}, 1)" ${idx === state.links.length - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg bg-white border border-pink-200 text-[var(--text-muted)] disabled:opacity-30">${SVG_ICONS.arrowDown('w-3.5 h-3.5')}</button>
+            <button onclick="deleteLink('${escapeHtml(link.id)}')" class="p-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-500">${SVG_ICONS.trash('w-3.5 h-3.5')}</button>
+          </div>
+        </div>
+      `).join('');
+
+      const reviewsList = state.reviews.map(rev => `
+        <div class="flex items-start gap-2.5 p-2.5 rounded-2xl bg-pink-50/50 border border-pink-100">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <p class="text-xs font-bold text-[var(--text-main)]">${escapeHtml(rev.name)}</p>
+              <span class="text-[10px] text-[var(--text-muted)]">(${rev.rating} ดาว)</span>
+            </div>
+            <p class="text-[11px] text-[var(--text-muted)] mt-0.5">${escapeHtml(rev.comment)}</p>
+          </div>
+          <button onclick="deleteReview('${escapeHtml(rev.id)}')" class="p-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-500 shrink-0">${SVG_ICONS.trash('w-3.5 h-3.5')}</button>
+        </div>
+      `).join('');      return `
+        <main class="w-full max-w-[520px] mx-auto px-4 pt-4 pb-12 space-y-4">
+          <div class="flex items-center justify-between">
+            <button onclick="goPublic()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-pink-200 shadow-sm text-xs font-bold text-[var(--text-main)]">
+              ${SVG_ICONS.back('w-4 h-4')}
+              <span>กลับหน้าร้าน</span>
+            </button>
+            <h1 class="font-display font-bold text-base text-[var(--text-main)]">จัดการร้านค้า</h1>
+            <button onclick="confirmReset()" class="px-3 py-2 rounded-full bg-rose-50 border border-rose-200 text-[11px] font-semibold text-rose-600">รีเซ็ตข้อมูล</button>
+          </div>
+
+          <!-- Theme & Effects -->
+          <section class="princess-card p-4 space-y-3">
+            <h2 class="font-display font-bold text-sm text-[var(--text-main)] flex items-center gap-2">
+              ${SVG_ICONS.sparkle('w-4 h-4')} ธีมสี & เอฟเฟกต์
+            </h2>
+            <div class="grid grid-cols-3 gap-2">
+              ${[
+                { id: 'rose', label: 'Rose Pink', color: '#FF8FB1' },
+                { id: 'peach', label: 'Peach Cream', color: '#FF9F87' },
+                { id: 'lavender', label: 'Lavender', color: '#B58BE8' }
+              ].map(t => `
+                <button onclick="setTheme('${t.id}')" class="p-2.5 rounded-2xl border-2 text-xs font-semibold flex flex-col items-center gap-1.5 transition ${state.theme === t.id ? 'border-[var(--pink-deep)] bg-pink-50/70' : 'border-pink-100 bg-white'}">
+                  <span class="w-6 h-6 rounded-full shadow-sm" style="background:${t.color}"></span>
+                  <span>${t.label}</span>
+                </button>
+              `).join('')}
+            </div>
+            <label class="flex items-center justify-between pt-2 border-t border-pink-100 cursor-pointer">
+              <span class="text-xs font-medium text-[var(--text-main)]">เปิดเอฟเฟกต์กลีบดอกไม้ร่วง</span>
+              <input type="checkbox" ${state.fallingEnabled ? 'checked' : ''} onchange="toggleFalling(this.checked)" class="w-4 h-4 accent-[var(--pink-deep)]" />
+            </label>
+          </section>
+
+          <!-- Profile -->
+          <section class="princess-card p-4 space-y-3">
+            <h2 class="font-display font-bold text-sm text-[var(--text-main)] flex items-center gap-2">
+              ${SVG_ICONS.crown('w-4 h-4')} ข้อมูลโปรไฟล์ร้าน
+            </h2>
+            <div class="space-y-2.5">
+              <input id="adm-shop-name" value="${escapeHtml(state.profile.shopName)}" placeholder="ชื่อร้าน" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs bg-white" />
+              <textarea id="adm-tagline" rows="2" placeholder="คำโปรยร้าน" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs bg-white resize-none">${escapeHtml(state.profile.tagline)}</textarea>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="adm-status" value="${escapeHtml(state.profile.statusText)}" placeholder="สถานะร้าน" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs bg-white" />
+                <input id="adm-line-url" value="${escapeHtml(state.profile.lineUrl)}" placeholder="ลิงก์ LINE OA" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs bg-white" />
+              </div>
+              <button onclick="saveProfile()" class="w-full py-2.5 rounded-xl glossy-btn text-xs font-bold">บันทึกข้อมูลโปรไฟล์</button>
+            </div>
+          </section>
+
+          <!-- Payment -->
+          <section class="princess-card p-4 space-y-3">
+            <h2 class="font-display font-bold text-sm text-[var(--text-main)] flex items-center gap-2">
+              ${SVG_ICONS.promptpay('w-4 h-4')} ข้อมูลการชำระเงิน
+            </h2>
+            <div class="space-y-2.5">
+              <div class="grid grid-cols-2 gap-2">
+                <input id="adm-kbank-no" value="${escapeHtml(state.payment.kbankAccount)}" placeholder="เลขบัญชีกสิกร" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs bg-white" />
+                <input id="adm-kbank-name" value="${escapeHtml(state.payment.kbankName)}" placeholder="ชื่อบัญชีกสิกร" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs bg-white" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="adm-tm-phone" value="${escapeHtml(state.payment.truemoneyPhone)}" placeholder="เบอร์ TrueMoney" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs bg-white" />
+                <input id="adm-pp-id" value="${escapeHtml(state.payment.promptpayId)}" placeholder="เบอร์ PromptPay" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs bg-white" />
+              </div>
+              <button onclick="savePayment()" class="w-full py-2.5 rounded-xl glossy-btn text-xs font-bold">บันทึกข้อมูลชำระเงิน</button>
+            </div>
+          </section>
+
+          <!-- Social Links -->
+          <section class="princess-card p-4 space-y-3">
+            <h2 class="font-display font-bold text-sm text-[var(--text-main)] flex items-center gap-2">
+              ${SVG_ICONS.shop('w-4 h-4')} จัดการลิงก์โซเชียล
+            </h2>
+            <div class="space-y-2">${linksList}</div>
+            <div class="pt-2 border-t border-pink-100 space-y-2">
+              <p class="text-[11px] font-semibold text-[var(--text-muted)]">เพิ่มลิงก์ใหม่</p>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="new-lnk-title" placeholder="ชื่อแพลตฟอร์ม" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs bg-white" />
+                <input id="new-lnk-sub" placeholder="คำอธิบายสั้นๆ" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs bg-white" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="new-lnk-url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs bg-white" />
+                <select id="new-lnk-icon" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs bg-white">
+                  <option value="instagram">Instagram</option>
+                  <option value="facebook">Facebook</option>
+                  <option value="tiktok">TikTok</option>
+                  <option value="shop">Shopee / ร้านค้า</option>
+                </select>
+              </div>
+              <button onclick="addLink()" class="w-full py-2 rounded-xl gold-btn text-xs font-bold flex items-center justify-center gap-1">
+                ${SVG_ICONS.plus('w-3.5 h-3.5')} เพิ่มลิงก์
+              </button>
+            </div>
+          </section>        <!-- Reviews Management -->
+          <section class="princess-card p-4 space-y-3">
+            <h2 class="font-display font-bold text-sm text-[var(--text-main)] flex items-center gap-2">
+              ${SVG_ICONS.note('w-4 h-4')} จัดการรีวิวลูกค้า (${state.reviews.length})
+            </h2>
+            <div class="space-y-2">${reviewsList || `<p class="text-xs text-[var(--text-muted)] text-center py-3">ไม่มีรีวิว</p>`}</div>
+          </section>
+
+          <!-- Optional Supabase Config -->
+          <section class="princess-card p-4 space-y-2.5">
+            <h2 class="font-display font-bold text-sm text-[var(--text-main)] flex items-center gap-2">
+              ${SVG_ICONS.db('w-4 h-4')} Supabase (ตัวเลือกเสริม)
+            </h2>
+            <input id="adm-sb-url" value="${escapeHtml(state.supabase.url)}" placeholder="Supabase Project URL" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs bg-white" />
+            <input id="adm-sb-key" value="${escapeHtml(state.supabase.anonKey)}" placeholder="Supabase Anon Key" class="w-full px-3 py-2 rounded-xl border border-pink-200 text-xs bg-white" />
+            <button onclick="saveSupabase()" class="w-full py-2 rounded-xl border border-pink-200 text-xs font-semibold text-[var(--text-main)] bg-white hover:bg-pink-50">บันทึกการตั้งค่า Supabase</button>
+          </section>
+        </main>
+      `;
+    }
+
+    // ---------- Admin Actions ----------
+    function goPublic() {
+      currentView = 'public';
+      renderApp();
+    }
+
+    function setTheme(theme) {
+      state.theme = theme;
+      saveState();
+      applyTheme();
+      renderApp();
+      showToast('เปลี่ยนธีมสีเรียบร้อยแล้วค่ะ', 'success');
+    }
+
+    function toggleFalling(enabled) {
+      state.fallingEnabled = enabled;
+      saveState();
+      renderFallingParticles();
+    }
+
+    function saveProfile() {
+      state.profile.shopName = document.getElementById('adm-shop-name').value.trim() || state.profile.shopName;
+      state.profile.tagline = document.getElementById('adm-tagline').value.trim();
+      state.profile.statusText = document.getElementById('adm-status').value.trim() || 'เปิดรับออเดอร์';
+      state.profile.lineUrl = document.getElementById('adm-line-url').value.trim() || '#';
+      saveState();
+      showToast('บันทึกโปรไฟล์ร้านเรียบร้อยค่ะ', 'success');
+    }
+
+    function savePayment() {
+      state.payment.kbankAccount = document.getElementById('adm-kbank-no').value.trim();
+      state.payment.kbankName = document.getElementById('adm-kbank-name').value.trim();
+      state.payment.truemoneyPhone = document.getElementById('adm-tm-phone').value.trim();
+      state.payment.promptpayId = document.getElementById('adm-pp-id').value.trim();
+      saveState();
+      showToast('บันทึกข้อมูลการชำระเงินเรียบร้อยค่ะ', 'success');
+    }
+
+    function addLink() {
+      const title = document.getElementById('new-lnk-title').value.trim();
+      const subtitle = document.getElementById('new-lnk-sub').value.trim();
+      const url = document.getElementById('new-lnk-url').value.trim() || '#';
+      const icon = document.getElementById('new-lnk-icon').value;
+      if (!title) {
+        showToast('กรุณากรอกชื่อแพลตฟอร์มค่ะ', 'error');
+        return;
+      }
+      const colors = { instagram: '#E1306C', facebook: '#1877F2', tiktok: '#2B2B2B', shop: '#EE4D2D' };
+      state.links.push({
+        id: 'lnk-' + Date.now(),
+        title,
+        subtitle,
+        badge: '',
+        url,
+        icon,
+        color: colors[icon] || '#FF8FB1'
+      });
+      saveState();
+      renderApp();
+      showToast('เพิ่มลิงก์ใหม่เรียบร้อยค่ะ', 'success');
+    }
+
+    function moveLink(index, dir) {
+      const target = index + dir;
+      if (target < 0 || target >= state.links.length) return;
+      const tmp = state.links[index];
+      state.links[index] = state.links[target];
+      state.links[target] = tmp;
+      saveState();
+      renderApp();
+    }
+
+    function deleteLink(id) {
+      state.links = state.links.filter(l => l.id !== id);
+      saveState();
+      renderApp();
+      showToast('ลบลิงก์เรียบร้อยค่ะ', 'success');
+    }
+
+    function deleteReview(id) {
+      state.reviews = state.reviews.filter(r => r.id !== id);
+      saveState();
+      renderApp();
+      showToast('ลบรีวิวเรียบร้อยค่ะ', 'success');
+    }
+
+    function saveSupabase() {
+      state.supabase.url = document.getElementById('adm-sb-url').value.trim();
+      state.supabase.anonKey = document.getElementById('adm-sb-key').value.trim();
+      saveState();
+      showToast('บันทึกค่า Supabase เรียบร้อยค่ะ', 'success');
+    }
+
+    function confirmReset() {
+      openConfirmModal(
+        'รีเซ็ตข้อมูลทั้งหมด?',
+        'ข้อมูลที่คุณแก้ไขจะกลับไปเป็นค่าเริ่มต้นของร้านทั้งหมดค่ะ',
+        () => {
+          state = structuredClone(DEFAULT_DATA);
+          saveState();
+          applyTheme();
+          renderFallingParticles();
+          renderApp();
+          showToast('รีเซ็ตข้อมูลเป็นค่าเริ่มต้นแล้วค่ะ', 'success');
+        }
+      );
+    }    // ---------- Main Render ----------
+    function renderApp() {
+      const app = document.getElementById('app');
+      if (!app) return;
+      app.innerHTML = currentView === 'admin' ? renderAdminView() : renderPublicView();
+      renderMusicWidget();
+    }
+
+    // ---------- Boot ----------
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      renderFallingParticles();
+      renderApp();
+    });
+  </script>
+</body>
+</html>
